@@ -2,12 +2,13 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.models import Todo, User
-from app.schemas import TodoCreate, TodoResponse, TodoUpdate
-from app.dependencies import get_current_user
+from app.core.database import get_db
+from app.models.todo import Todo
+from app.models.user import User
+from app.schemas.todo import TodoCreate, TodoResponse, TodoUpdate
+from app.dependencies.auth import get_current_user
 
-router = APIRouter(prefix="/todos", tags=["todos"])
+router = APIRouter()
 
 
 @router.get("", response_model=List[TodoResponse])
@@ -111,3 +112,4 @@ def delete_todo(
     db.delete(todo)
     db.commit()
     return None
+

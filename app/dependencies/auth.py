@@ -1,9 +1,9 @@
 from fastapi import Cookie, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.models import User
-from app.auth import decode_access_token
+from app.core.database import get_db
+from app.models.user import User
+from app.core.security import decode_access_token
 
 
 def get_current_user(
@@ -49,3 +49,4 @@ def get_current_user(
         )
     
     return user
+

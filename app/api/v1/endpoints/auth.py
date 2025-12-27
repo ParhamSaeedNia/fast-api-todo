@@ -2,18 +2,19 @@ from datetime import timedelta
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.models import User
-from app.schemas import UserCreate, UserResponse, LoginRequest
-from app.auth import (
+from app.core.database import get_db
+from app.models.user import User
+from app.schemas.user import UserCreate, UserResponse
+from app.schemas.auth import LoginRequest
+from app.core.security import (
     authenticate_user,
     create_access_token,
     get_password_hash,
     get_user_by_username,
 )
-from app.config import settings
+from app.core.config import settings
 
-router = APIRouter(prefix="/auth", tags=["authentication"])
+router = APIRouter()
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
@@ -95,3 +96,4 @@ def logout(response: Response):
     """Logout by clearing the httpOnly cookie"""
     response.delete_cookie(key="access_token", httponly=True, samesite="lax")
     return {"message": "Logout successful"}
+

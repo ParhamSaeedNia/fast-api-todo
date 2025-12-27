@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.database import engine, Base
-from app.routers import auth, todos
+from app.core.database import engine, Base
+from app.api.v1 import api_router
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -22,9 +22,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Include routers
-app.include_router(auth.router)
-app.include_router(todos.router)
+# Include API router
+app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/")
