@@ -6,12 +6,13 @@ from app.core.database import get_db
 from app.models.todo import Todo
 from app.models.user import User
 from app.schemas.todo import TodoCreate, TodoResponse, TodoUpdate
+from app.schemas.response import success_response
 from app.dependencies.auth import get_current_user
 
 router = APIRouter()
 
 
-@router.get("", response_model=List[TodoResponse])
+@router.get("")
 def get_todos(
     skip: int = 0,
     limit: int = 100,
@@ -20,10 +21,11 @@ def get_todos(
 ):
     """Get all todos for the current user"""
     todos = db.query(Todo).filter(Todo.owner_id == current_user.id).offset(skip).limit(limit).all()
-    return todos
+    data = [TodoResponse.model_validate(t) for t in todos]
+    return success_response(data=data, status_code=status.HTTP_200_OK)
 
 
-@router.get("/{todo_id}", response_model=TodoResponse)
+@router.get("/{todo_id}")
 def get_todo(
     todo_id: int,
     db: Session = Depends(get_db),
@@ -41,10 +43,13 @@ def get_todo(
             detail="Todo not found"
         )
     
-    return todo
+    return success_response(
+        data=TodoResponse.model_validate(todo),
+        status_code=status.HTTP_200_OK,
+    )
 
 
-@router.post("", response_model=TodoResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED)
 def create_todo(
     todo_data: TodoCreate,
     db: Session = Depends(get_db),
@@ -59,10 +64,13 @@ def create_todo(
     db.add(db_todo)
     db.commit()
     db.refresh(db_todo)
-    return db_todo
+    return success_response(
+        data=TodoResponse.model_validate(db_todo),
+        status_code=status.HTTP_201_CREATED,
+    )
 
 
-@router.put("/{todo_id}", response_model=TodoResponse)
+@router.put("/{todo_id}")
 def update_todo(
     todo_id: int,
     todo_data: TodoUpdate,
@@ -88,10 +96,13 @@ def update_todo(
     
     db.commit()
     db.refresh(todo)
-    return todo
+    return success_response(
+        data=TodoResponse.model_validate(todo),
+        status_code=status.HTTP_200_OK,
+    )
 
 
-@router.delete("/{todo_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{todo_id}")
 def delete_todo(
     todo_id: int,
     db: Session = Depends(get_db),
@@ -111,5 +122,5 @@ def delete_todo(
     
     db.delete(todo)
     db.commit()
-    return None
+    return success_response(data=None, status_code=status.HTTP_200_OK)
 
